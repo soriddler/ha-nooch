@@ -1,0 +1,90 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "nooch",
+        "description": "Melde dich mit deinem nooch.ch-Konto an.",
+        "data": {
+          "email": "E-Mail",
+          "password": "Passwort"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Erneut anmelden",
+        "description": "Das Passwort für {email} funktioniert nicht mehr.",
+        "data": {
+          "password": "Passwort"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "E-Mail oder Passwort ist falsch.",
+      "cannot_connect": "nooch ist nicht erreichbar.",
+      "unknown": "Unerwarteter Fehler."
+    },
+    "abort": {
+      "already_configured": "Dieses Konto ist bereits eingerichtet.",
+      "reauth_successful": "Erneut angemeldet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "order_limit": "Anzahl geladener Bestellungen"
+        },
+        "data_description": {
+          "order_limit": "Monats- und Jahresausgaben zählen nur die geladenen Bestellungen."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_order": {
+        "name": "Letzte Bestellung"
+      },
+      "last_order_total": {
+        "name": "Betrag letzte Bestellung"
+      },
+      "last_order_location": {
+        "name": "Filiale letzte Bestellung"
+      },
+      "orders": {
+        "name": "Bestellungen"
+      },
+      "spent_this_month": {
+        "name": "Ausgaben diesen Monat"
+      },
+      "spent_this_year": {
+        "name": "Ausgaben dieses Jahr"
+      },
+      "live_order_state": {
+        "name": "Bestellstatus",
+        "state": {
+          "none": "Keine aktive Bestellung",
+          "new": "Eingegangen",
+          "pickup": "Bereit zur Abholung",
+          "pickup_imminent": "Gleich bereit",
+          "in_transit": "Unterwegs",
+          "in_transit_imminent": "Gleich da",
+          "done": "Erledigt"
+        }
+      },
+      "points": {
+        "name": "Punkte"
+      },
+      "club_tier": {
+        "name": "Club-Level"
+      },
+      "coupons": {
+        "name": "Gutscheine"
+      }
+    },
+    "binary_sensor": {
+      "active_order": {
+        "name": "Aktive Bestellung"
+      }
+    }
+  }
+}

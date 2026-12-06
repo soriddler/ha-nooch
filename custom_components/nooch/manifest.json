@@ -1,0 +1,12 @@
+{
+  "domain": "nooch",
+  "name": "nooch",
+  "codeowners": [],
+  "config_flow": true,
+  "documentation": "https://github.com/OWNER/ha-nooch",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/OWNER/ha-nooch/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

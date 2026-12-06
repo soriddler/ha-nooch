@@ -1,0 +1,90 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "nooch",
+        "description": "Log in with your nooch.ch account.",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Log in again",
+        "description": "The password for {email} no longer works.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid email or password.",
+      "cannot_connect": "Could not reach nooch.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This account is already set up.",
+      "reauth_successful": "Logged in again."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "order_limit": "Number of orders to load"
+        },
+        "data_description": {
+          "order_limit": "Monthly and yearly spending only count the loaded orders."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_order": {
+        "name": "Last order"
+      },
+      "last_order_total": {
+        "name": "Last order total"
+      },
+      "last_order_location": {
+        "name": "Last order location"
+      },
+      "orders": {
+        "name": "Orders"
+      },
+      "spent_this_month": {
+        "name": "Spent this month"
+      },
+      "spent_this_year": {
+        "name": "Spent this year"
+      },
+      "live_order_state": {
+        "name": "Order status",
+        "state": {
+          "none": "No active order",
+          "new": "Received",
+          "pickup": "Ready for pickup",
+          "pickup_imminent": "Almost ready",
+          "in_transit": "On the way",
+          "in_transit_imminent": "Arriving soon",
+          "done": "Done"
+        }
+      },
+      "points": {
+        "name": "Points"
+      },
+      "club_tier": {
+        "name": "Club level"
+      },
+      "coupons": {
+        "name": "Coupons"
+      }
+    },
+    "binary_sensor": {
+      "active_order": {
+        "name": "Active order"
+      }
+    }
+  }
+}
