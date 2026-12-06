@@ -23,13 +23,38 @@ from .entity import NoochEntity
 CURRENCY = "CHF"
 
 
+# Order / payment states (Sylius) whose amount was not actually spent.
+_VOID_STATES = {"cancelled"}
+_VOID_PAYMENT_STATES = {"cancelled", "refunded"}
+
+
+def _counts_as_spent(order: dict[str, Any]) -> bool:
+    return (
+        order.get("state") not in _VOID_STATES
+        and order.get("paymentState") not in _VOID_PAYMENT_STATES
+    )
+
+
 def _spent_since(data: NoochData, start) -> float:
     total = 0
     for order in data.orders:
         when = order_datetime(order)
-        if when and when >= start:
+        if when and when >= start and _counts_as_spent(order):
             total += (order.get("totals") or {}).get("total") or 0
     return cents(total) or 0.0
+
+
+def _spent_attrs(data: NoochData, start) -> dict[str, Any]:
+    """Say whether the loaded orders reach back to the start of the period.
+
+    Only the most recent orders are loaded (see the order limit option). If
+    the limit was hit and the oldest loaded order is still inside the period,
+    older orders in the period are missing from the total.
+    """
+    limit = data.order_limit
+    oldest = order_datetime(data.orders[-1]) if data.orders else None
+    complete = not (limit and len(data.orders) >= limit and oldest and oldest >= start)
+    return {"complete": complete, "counted_since": oldest.isoformat() if oldest else None}
 
 
 def _month_start():
@@ -96,6 +121,7 @@ SENSORS: tuple[NoochSensorDescription, ...] = (
         native_unit_of_measurement=CURRENCY,
         suggested_display_precision=2,
         value_fn=lambda d: _spent_since(d, _month_start()),
+        attrs_fn=lambda d: _spent_attrs(d, _month_start()),
     ),
     NoochSensorDescription(
         key="spent_this_year",
@@ -103,9 +129,10 @@ SENSORS: tuple[NoochSensorDescription, ...] = (
         native_unit_of_measurement=CURRENCY,
         suggested_display_precision=2,
         value_fn=lambda d: _spent_since(d, _year_start()),
+        attrs_fn=lambda d: _spent_attrs(d, _year_start()),
     ),
     NoochSensorDescription(
-        key="live_order_state",
+        key="order_status",
         icon="mdi:moped",
         value_fn=lambda d: d.active_orders[0].get("state") if d.active_orders else "none",
         attrs_fn=lambda d: {"orders": d.active_orders} if d.active_orders else None,
@@ -122,7 +149,7 @@ SENSORS: tuple[NoochSensorDescription, ...] = (
         },
     ),
     NoochSensorDescription(
-        key="club_tier",
+        key="club_level",
         icon="mdi:crown",
         value_fn=lambda d: _tier_name(_club(d).get("tier")),
         attrs_fn=lambda d: {

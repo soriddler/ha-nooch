@@ -36,6 +36,7 @@ class NoochData:
     orders: list[dict[str, Any]] = field(default_factory=list)
     live: list[dict[str, Any]] = field(default_factory=list)
     coupons: list[dict[str, Any]] = field(default_factory=list)
+    order_limit: int = 0
 
     @property
     def last_order(self) -> dict[str, Any] | None:
@@ -97,6 +98,7 @@ class NoochCoordinator(DataUpdateCoordinator[NoochData]):
             data = NoochData(
                 me=await self.api.get_me(),
                 orders=await self.api.get_orders(limit),
+                order_limit=limit,
             )
             # Optional endpoints: failures here should not break the integration.
             try:

@@ -59,7 +59,7 @@
       "spent_this_year": {
         "name": "Spent this year"
       },
-      "live_order_state": {
+      "order_status": {
         "name": "Order status",
         "state": {
           "none": "No active order",
@@ -74,7 +74,7 @@
       "points": {
         "name": "Points"
       },
-      "club_tier": {
+      "club_level": {
         "name": "Club level"
       },
       "coupons": {

@@ -32,10 +32,10 @@ ME = {
 }
 
 
-def mock_api(aioclient_mock, live=None):
+def mock_api(aioclient_mock, live=None, orders=None):
     aioclient_mock.post(f"{API_BASE}/shop-api/login", json={"token": "jwt"})
     aioclient_mock.get(f"{API_BASE}/shop-api/me", json=ME)
-    aioclient_mock.get(f"{API_BASE}/shop-api/orders", json=[ORDER])
+    aioclient_mock.get(f"{API_BASE}/shop-api/orders", json=orders or [ORDER])
     aioclient_mock.get(f"{API_BASE}/shop-api/me/promotion-coupons",
                        json={"promotionCoupons": [{"code": "X1", "name": "Free drink", "rules": []}]})
     aioclient_mock.get(f"{API_BASE}/shop-api/delivery-state/state-by-user", json=live or [])
@@ -69,7 +69,6 @@ async def test_sensors(hass: HomeAssistant, aioclient_mock):
     await hass.async_block_till_done()
 
     states = {s.entity_id: s for s in hass.states.async_all()}
-    print(sorted(states))
     assert states["sensor.nooch_last_order_total"].state == "42.5"
     assert states["sensor.nooch_last_order_location"].state == "Luzern"
     assert states["sensor.nooch_last_order"].attributes["items"] == ["2x Pad Thai"]
@@ -80,3 +79,20 @@ async def test_sensors(hass: HomeAssistant, aioclient_mock):
     assert states["sensor.nooch_coupons"].state == "1"
     assert states["sensor.nooch_order_status"].state == "pickup"
     assert states["binary_sensor.nooch_active_order"].state == "on"
+
+
+async def test_spending_skips_cancelled_and_flags_incomplete(hass: HomeAssistant, aioclient_mock):
+    cancelled = {**ORDER, "tokenValue": "tok-2", "number": "000000043", "state": "cancelled"}
+    refunded = {**ORDER, "tokenValue": "tok-3", "number": "000000044", "paymentState": "refunded"}
+    mock_api(aioclient_mock, orders=[ORDER, cancelled, refunded])
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="a@b.ch", title="nooch",
+                            data={CONF_EMAIL: "a@b.ch", CONF_PASSWORD: "pw"},
+                            options={"order_limit": 3})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    month = hass.states.get("sensor.nooch_spent_this_month")
+    assert month.state == "42.5"
+    # Limit of 3 reached and the oldest loaded order is from this month.
+    assert month.attributes["complete"] is False

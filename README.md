@@ -7,7 +7,7 @@ A custom [Home Assistant](https://www.home-assistant.io/) integration for your [
 ### HACS (custom repository)
 
 1. Open HACS, then ⋮ → **Custom repositories**.
-2. Add `https://github.com/OWNER/ha-nooch` as type **Integration**.
+2. Add `https://github.com/soriddler/ha-nooch` as type **Integration**.
 3. Install **nooch** and restart Home Assistant.
 
 ### Manually
@@ -18,7 +18,7 @@ Copy `custom_components/nooch` into your `config/custom_components` folder and r
 
 **Settings → Devices & services → Add integration → nooch**, then log in with your nooch.ch email and password.
 
-Under **Configure**, you can set how many recent orders are loaded (50 by default).
+Under **Configure**, you can set how many recent orders are loaded (50 by default). The spending sensors only count loaded orders: if their `complete` attribute is `false`, the limit was reached before the start of the month or year, so raise it.
 
 ## Entities
 
@@ -28,8 +28,8 @@ Under **Configure**, you can set how many recent orders are loaded (50 by defaul
 | `sensor.*_last_order_total` | Amount of the last order (CHF) |
 | `sensor.*_last_order_location` | Restaurant of the last order |
 | `sensor.*_orders` | Number of loaded orders. Attributes: the last 10 orders |
-| `sensor.*_spent_this_month` | Total of orders this month (CHF) |
-| `sensor.*_spent_this_year` | Total of orders this year (CHF) |
+| `sensor.*_spent_this_month` | Total of orders this month (CHF), without cancelled or refunded orders |
+| `sensor.*_spent_this_year` | Total of orders this year (CHF), without cancelled or refunded orders |
 | `sensor.*_order_status` | Live status: `none`, `new`, `pickup`, `pickup_imminent`, `in_transit`, `in_transit_imminent` |
 | `binary_sensor.*_active_order` | On while an order is being prepared or delivered |
 | `sensor.*_points` | Loyalty points |
